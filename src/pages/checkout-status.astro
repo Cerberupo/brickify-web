@@ -1,0 +1,17 @@
+---
+import MainLayout from "../layouts/main.astro";
+import {PROJECT_NAME} from "../config";
+import FooterSection from "@/components/home/FooterSection.astro";
+import GuestCheckoutStatus from "../components/pages/checkout/GuestCheckoutStatus.astro";
+import {Header} from "@/layouts/components/Header";
+import {normalizeLocale, type SupportedLocale} from "@/lib/locale";
+
+const locale: SupportedLocale = normalizeLocale(Astro.currentLocale as string | undefined);
+---
+<MainLayout content={{title: `${PROJECT_NAME} - Checkout Status`}}>
+    <Header client:only="react"/>
+    <main class="flex-1">
+        <GuestCheckoutStatus locale={locale}/>
+    </main>
+    <FooterSection locale={locale}/>
+</MainLayout>
