@@ -1,0 +1,84 @@
+---
+import type {SupportedLocale} from "@/lib/locale";
+
+interface Props {
+    locale: SupportedLocale;
+}
+const {locale} = Astro.props as Props;
+
+const copies = {
+    es: {
+        successTitle: "¡Pago completado!",
+        successMessage: "Hemos recibido tu pago y estamos generando tus piezas. Te enviaremos un email con el enlace a tus piezas LEGO®.",
+        backHome: "Volver al inicio",
+        cancelTitle: "Pago cancelado",
+        cancelMessage: "El pago ha sido cancelado. No se ha realizado ningún cargo.",
+        retry: "Volver a intentarlo"
+    },
+    en: {
+        successTitle: "Payment complete!",
+        successMessage: "We received your payment and we're generating your pieces. We'll email you a link to your LEGO® pieces.",
+        backHome: "Back to home",
+        cancelTitle: "Payment cancelled",
+        cancelMessage: "The payment was cancelled. No charge was made.",
+        retry: "Try again"
+    }
+} as const;
+const t = copies[locale];
+const homePath = locale === 'es' ? '/es' : '/en';
+---
+<section class="container mx-auto px-4 py-16 flex flex-col items-center text-center">
+    <div class="max-w-md w-full bg-white rounded-2xl shadow-sm border p-8">
+
+        <!-- Success state -->
+        <div id="gcs-success" class="hidden">
+            <div class="flex justify-center mb-6">
+                <svg class="h-16 w-16 text-green-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                    <path d="m9 11 3 3L22 4"/>
+                </svg>
+            </div>
+            <h1 class="text-2xl font-bold mb-2">{t.successTitle}</h1>
+            <p class="text-neutral-600 mb-8">{t.successMessage}</p>
+            <a href={homePath}
+               class="inline-flex items-center justify-center w-full rounded-md bg-black text-white py-3 px-6 font-semibold hover:opacity-90 transition">
+                {t.backHome}
+            </a>
+        </div>
+
+        <!-- Cancel / error state -->
+        <div id="gcs-cancel" class="hidden">
+            <div class="flex justify-center mb-6">
+                <svg class="h-16 w-16 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"/>
+                    <path d="m15 9-6 6"/>
+                    <path d="m9 9 6 6"/>
+                </svg>
+            </div>
+            <h1 class="text-2xl font-bold mb-2">{t.cancelTitle}</h1>
+            <p class="text-neutral-600 mb-8">{t.cancelMessage}</p>
+            <a href={homePath}
+               class="inline-flex items-center justify-center w-full rounded-md bg-black text-white py-3 px-6 font-semibold hover:opacity-90 transition">
+                {t.retry}
+            </a>
+        </div>
+
+    </div>
+</section>
+
+<script>
+    (function () {
+        const params = new URLSearchParams(window.location.search);
+        let status = params.get('status');
+        // If the redirect lost the status param but kept the session_id, treat it as success
+        if (!status && params.has('session_id')) status = 'success';
+        const successEl = document.getElementById('gcs-success');
+        const cancelEl = document.getElementById('gcs-cancel');
+        if (!successEl || !cancelEl) return;
+        if (status === 'success') {
+            successEl.classList.remove('hidden');
+        } else {
+            cancelEl.classList.remove('hidden');
+        }
+    })();
+</script>

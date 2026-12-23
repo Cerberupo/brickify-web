@@ -20,6 +20,8 @@ const copies = {
         dropText: "Haz clic o arrastra una imagen",
         changeText: "Cambiar imagen",
         foot: "El precio incluye: diseño generado por IA + IDs LEGO® originales",
+        price: "$1.99",
+        perFigure: "por figura",
         formName: "Nombre*",
         formEmail: "Email*",
         formOpt2: "Acepto la política de privacidad",
@@ -36,6 +38,8 @@ const copies = {
         dropText: "Click or drop an image",
         changeText: "Change image",
         foot: "Price includes: AI design + original LEGO® IDs",
+        price: "$1.99",
+        perFigure: "per figure",
         formName: "Name*",
         formEmail: "Email*",
         formOpt2: "I accept the privacy policy",
@@ -172,6 +176,10 @@ const t = copies[locale];
                                     {t.formOpt2}
                                 </a>
                             </label>
+                        </div>
+                        <div class="flex items-baseline gap-2 pt-1">
+                            <span class="text-3xl font-bold leading-none">{t.price}</span>
+                            <span class="text-sm text-neutral-600">{t.perFigure}</span>
                         </div>
                         <button id="qp-btn" type="button"
                                 class="inline-flex items-center justify-center rounded-md bg-black text-white px-5 py-3 text-sm
@@ -539,25 +547,12 @@ const t = copies[locale];
                             }
                         const json = await resp.json();
                         const data = json && (json.data || json);
-                        const clientSecret = data?.clientSecret;
-                        const sessionId = data?.sessionId;
-                        const groupId = data?.groupId;
-                        if (!clientSecret || !groupId) {
+                        const url = data?.url;
+                        if (!url) {
                             throw new Error(localeStr === 'es' ? 'Respuesta inválida del servidor.' : 'Invalid server response.');
                             }
-                        // Persist for checkout page consumption
-                        try {
-                            sessionStorage.setItem('guestCheckout', JSON.stringify({
-                                clientSecret,
-                                sessionId,
-                                groupId,
-                                ts: Date.now()
-                                }));
-                            } catch (_) {
-                            }
-                        // Redirect to localized checkout
-                        const target = `/${localeStr}/checkout?groupId=${encodeURIComponent(groupId)}`;
-                        window.location.href = target;
+                        // Redirect to Stripe Hosted Checkout
+                        window.location.href = url;
 
                         } catch (err) {
                         const msg = (err && err.message) ? err.message : (localeStr === 'es' ? 'Ha ocurrido un error inesperado.' : 'An unexpected error occurred.');
